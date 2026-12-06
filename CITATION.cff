@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+title: "Tetrahedral Echoes on the Fuzzy Sphere (v2)"
+message: "If you use this software or formalization, please cite the accompanying AIRR manuscript."
+type: software
+authors:
+  - family-names: Eriksson
+    given-names: Lluis
+    affiliation: "Independent Researcher, Östersund, Sweden"
+    email: editor@airr.science
+version: 1.0.0
+date-released: 2026-12-06
+license: MIT
+url: "https://airr.science/papers/ARR-2026-32DEQJM8W59JXSQT/"
+repository-code: "https://github.com/lluiseriksson/tetrahedral-echoes-fuzzy-sphere-v2"

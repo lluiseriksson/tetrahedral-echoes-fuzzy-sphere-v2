@@ -1,0 +1,681 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{microtype}
+\usepackage{xcolor}
+
+\hypersetup{
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=blue!60!black,
+  urlcolor=blue!60!black,
+  pdftitle={Tetrahedral Echoes on the Fuzzy Sphere},
+  pdfauthor={Lluis Eriksson}
+}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\SU}{\mathrm{SU}}
+\newcommand{\SO}{\mathrm{SO}}
+\newcommand{\End}{\mathrm{End}}
+\newcommand{\Tr}{\mathrm{Tr}}
+\newcommand{\Ad}{\mathrm{Ad}}
+\newcommand{\HS}{\mathrm{HS}}
+\newcommand{\sinc}{\mathrm{sinc}}
+\newcommand{\id}{\mathrm{id}}
+
+\title{\textbf{Tetrahedral Echoes on the Fuzzy Sphere}\\[4pt]
+\large Exact finite frames, spin towers, complete link-reflection-positivity classification,\\
+and a connected Hilbert--Schmidt nuclear cutoff}
+
+\author{Lluis Eriksson\\[3pt]
+\small Independent Researcher, \"Ostersund, Sweden\\
+\small \texttt{editor@airr.science} \;\textbar\; \texttt{lluiseriksson@gmail.com}}
+
+\date{6 December 2026\\
+\small AIRR Record \texttt{ARR-2026-32DEQJM8W59JXSQT} (v2) \;\textbar\; \url{https://airr.science/papers/ARR-2026-32DEQJM8W59JXSQT/}}
+
+\begin{document}
+\emergencystretch=1.5em
+\maketitle
+
+\begin{abstract}
+Four balanced spin kicks along the vertices of a regular tetrahedron generate an order-dependent eight-pulse reverse echo on every spin-$j$ matrix algebra $\End(V_j)$ ($j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$). We prove an exact algebraic identity stronger than the qubit depolarizing calculation: all $24$ echo orders belong to a single conjugacy class in $\SU(2)$ with fundamental half-trace $q(y) = \cos\alpha(y) = 1 - A(y)/2$, where $A(z) = 512z^4 - 256z^3 + 64z^2$ and $z(y) = \sin^2(\sqrt{3}\,y)/3$. Randomizing only the global orientation therefore produces an order-law-independent, unital, CPTP, Hilbert--Schmidt self-adjoint channel $T_{j,y}$ on every fuzzy sphere $\End(V_j)$, with exact spectrum $\lambda_\ell(y) = U_{2\ell}(q(y))/(2\ell+1)$ ($0 \le \ell \le 2j$, multiplicity $2\ell+1$).
+
+The Haar orientation average admits exact, positive-weight finite realizations at the representation-theoretic bandlimit $L = 4j$ via classical Gauss--Legendre/trapezoidal spherical cubature: $(4j+1)(2j+1)$ orientations when the frame is conditioned on the realized order $\sigma$ via an explicit $z$-torus conjugator $k_\sigma(y)$ aligning $w_\sigma(y)$ to $w_0(y) = \exp(-i\alpha(y)\sigma_z)$, or $(4j+1)^2(2j+1)$ order-oblivious orientations requiring no knowledge of $\sigma$. We prove by explicit $j=1/2$ counterexamples that $z$-torus alignment is essential for the quadratic frame law.
+
+Because $A(z)$ increases strictly on $[0,1/3]$ onto $[0,320/81]$, the class angle obeys $\alpha(y) \in [0,\alpha_{\max}]$ with $\alpha_{\max} = \arccos(-79/81) < \pi$. We classify the complete global link-reflection-positive set of $T_{j,y}$ for every spin $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$: on $[0,\pi]$ the positivity set of the character tower is precisely $[0,\pi/(4j+1)] \cup [\frac{4j}{4j+1}\pi,\pi]$ with no interior islands. Consequently, the connected component attached to $y=0$ is $\alpha(y) \le \pi/(4j+1)$ with exact endpoint $A(y_j) = 4\sin^2[\pi/(2(4j+1))]$, while the single mirror island is reachable by the tetrahedral pulse architecture if and only if $\sin[\pi/(2(4j+1))] \ge 1/9$, i.e., if and only if $j \le 3$; for every $j \ge 7/2$, the connected interval $[0,y_j]$ exhausts the global positivity set on $[0,\pi/(2\sqrt{3})]$.
+
+At fixed rank, $-(4y^4)^{-1}\log T_{j,y}$ converges as $y\to 0$ to $\frac{32}{3}\Delta_j$, the fuzzy-sphere Laplacian. In the double scaling $N = 4j+1$, $y_N = \xi/\sqrt{N}$, $u_{N,\ell} = (2\ell+1)/N$, the entire tower converges uniformly to $\sinc(8\xi^2 u)$, fixing the sharp full-tower positivity boundary $\xi_c = \sqrt{\pi/8}$, an ultraviolet heat-trace integral, and the $N^{-1}$ critical boundary layer $N\lambda_{2j}(y_N) \to \frac{3\pi}{8} - 2s$. Poissonization yields a genuine CPTP semigroup with an exact $M$-body connected Hilbert--Schmidt nuclear cutoff profile $\exp(3e^{-c}) - 1$, accompanied by explicit Hermitian-generator and finite-frame stability margins. All algebraic claims are machine-checked by a standalone zero-Mathlib Lean~4.36.0 formalization ($36$ audited declarations, $0$~\texttt{sorry}, $0$~warnings, $0$~custom axioms), an AST-audited zero-float SymPy suite, and a separated numerical verification campaign archived at \url{https://github.com/lluiseriksson/tetrahedral-echoes-fuzzy-sphere-v2} (release \texttt{v1.0.0}).
+\end{abstract}
+
+\section{Question, answer, and novelty boundary}
+\label{sec:intro}
+
+The fuzzy sphere replaces scalar functions on $S^2$ by the finite-dimensional matrix algebra $\End(V_j)$, with $\SU(2)$ acting by conjugation in the spin-$j$ irreducible representation $\pi_j$~\cite{Madore1992,Rieffel2004,Ishiki2020}. Under the multiplicity-free Clebsch--Gordan decomposition $\End(V_j) = \bigoplus_{\ell=0}^{2j} V_\ell$, its standard Laplacian $\Delta_j$ acts diagonally with eigenvalues $\ell(\ell+1)$. Covariant $\SU(2)$ quantum channels and their semiclassical limits are likewise well-established~\cite{AlNuwairan2014,Aschieri2024}.
+
+Here the channel arises from a specific finite-pulse architecture: four equal-norm noncommuting spin kicks along the vertices of a regular tetrahedron, applied in an arbitrary order $\sigma \in S_4$ and followed by the physical reverse echo. The ordering distribution $\mu$ on $S_4$ is not assumed uniform (it may be deterministic). Instead, the tetrahedral frame receives a randomized global $\SU(2)$ orientation. We determine: (i)~whether global orientation averaging yields an exactly solvable positive transfer on every fuzzy sphere $\End(V_j)$; (ii)~how many discrete orientations realize the Haar average exactly without sampling error; (iii)~the exact global link-reflection-positive domain for every spin $j$; and (iv)~the simultaneous large-spin, small-pulse scaling behavior.
+
+The novelty claim is deliberately scoped. We do not claim originality for the Clebsch--Gordan decomposition, the Weyl character formula, fuzzy-sphere convergence~\cite{Madore1992,Rieffel2004}, classical Gauss--Legendre/trapezoidal spherical cubatures~\cite{McEwen2011,Schaeffer2013}, general $\SU(2)$-equivariant channel theory~\cite{AlNuwairan2014,Aschieri2024}, reflection positivity~\cite{Osterwalder1973,Osterwalder1975,Luscher1977}, or abstract tensor-product cutoff theory~\cite{Kastoryano2012}. The contribution is the complete architecture-specific chain:
+\begin{enumerate}
+  \item exact collapse of all $24$ tetrahedral eight-pulse echo words into a single $\SU(2)$ conjugacy class with quartic invariant $A(z) = 512z^4 - 256z^3 + 64z^2$ (Lemma~\ref{lem:common_class}), enforcing exact order-law erasure on every $\End(V_j)$ (Theorem~\ref{thm:spectrum});
+  \item exact representation-theoretic bandlimit $L=4j$ yielding explicit finite positive cubatures of size $(4j+1)(2j+1)$ (order-conditioned with explicit $z$-torus alignment) and $(4j+1)^2(2j+1)$ (order-oblivious), together with proof that $z$-torus alignment is strictly necessary for the quadratic law (Theorem~\ref{thm:finite_frames} and Remark~\ref{rem:ztorus_necessity});
+  \item exact global link-reflection-positivity classification for all $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$, establishing both the connected threshold $\alpha(y) \le \pi/(4j+1)$ and the exact spin-$3$ vs.\ spin-$7/2$ cutoff for the sole disconnected mirror island (Theorems~\ref{thm:link_pos}--\ref{thm:global_islands});
+  \item the double-scaled $\sinc(8\xi^2 u)$ tower with sharp boundary $\xi_c = \sqrt{\pi/8}$, ultraviolet heat-trace integral, critical boundary layer $3\pi/8 - 2s$, Poissonized CPTP connected Hilbert--Schmidt nuclear cutoff, and Hermitian-generator stability margins (Sections~\ref{sec:fixed_rank}--\ref{sec:robustness}).
+\end{enumerate}
+
+\paragraph{Relation to preceding tetrahedral-qubit records.}
+Two preceding AIRR records~\cite{Eriksson2026Sharp,Eriksson2026RP} study the qubit ($j=1/2$) tetrahedral architecture. Record~\cite{Eriksson2026Sharp} establishes sharp four-kick qubit curvature extremality and effective-holonomy depolarizing schedules; record~\cite{Eriksson2026RP} constructs a general finite-dimensional link-reflection-positive transfer framework and analyzes the uniformly order-averaged qubit channel and Hausdorff gap certificates. Table~\ref{tab:lineage} summarizes the division of scope. The present v2 manuscript is completely self-contained, supersedes v1 of \texttt{ARR-2026-32DEQJM8W59JXSQT} by closing its omitted hypotheses in Theorem~\ref{thm:finite_frames} and Proposition~\ref{prop:robustness}, adding the complete global positivity classification (Theorem~\ref{thm:global_islands}), and supplying standalone Lean~4.36.0 and zero-float SymPy verification.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Inherited and new components of the tetrahedral echo line.}
+\label{tab:lineage}
+\begin{tabular}{@{}p{4.9cm}p{4.4cm}p{5.1cm}@{}}
+\toprule
+Record & Earlier tetrahedral result & Result established here \\
+\midrule
+\texttt{ARR-2026-1PT4297HNX9T4RBD} \cite{Eriksson2026Sharp} &
+Sharp qubit curvature extremality; effective-holonomy depolarizing schedule &
+All-$24$-order single $\SU(2)$ conjugacy class for every spin $j$; no action-optimality claim repeated \\
+\texttt{ARR-2026-3SDH8JSK73925RXK} \cite{Eriksson2026RP} &
+Uniform-order qubit transfer, link positivity, finite transfer mass, Hausdorff certificates &
+Arbitrary order law erased by global framing; all-spin character tower and complete global positivity classification \\
+Present paper (v2) \texttt{ARR-2026-32DEQJM8W59JXSQT} &
+Same balanced tetrahedral four-vertex echo word &
+Explicit $z$-torus-aligned $O(j^2)$ and oblivious $O(j^3)$ finite frames, spin-$3$ mirror-island cutoff, uniform $\sinc$ double scaling, boundary layer, connected HS nuclear profile, Lean~4 + zero-float suite \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Tetrahedral complete echoes}
+\label{sec:echoes}
+
+Throughout this paper, let $j \in \frac{1}{2}\mathbb{Z}_{\ge 1} = \{\frac{1}{2}, 1, \frac{3}{2}, \dots\}$ (the trivial representation $j=0$ has $\End(V_0) \cong \mathbb{C}$, $T_{0,y} = \id$, and no $\ell \ge 1$ sector) and let $y \in \mathbb{R}$ denote the real pulse amplitude. Let $V_j \cong \mathbb{C}^{2j+1}$ carry the spin-$j$ irreducible representation $\pi_j$ of $\SU(2)$ with Hermitian generators $J_1, J_2, J_3$ satisfying $[J_a, J_b] = i\epsilon_{abc} J_c$. Fix the four regular tetrahedral vertices
+\begin{equation}
+\label{eq:vertices}
+v_1 = (1,1,1), \quad v_2 = (1,-1,-1), \quad v_3 = (-1,1,-1), \quad v_4 = (-1,-1,1),
+\end{equation}
+and define the Hermitian spin-$j$ kick generators
+\begin{equation}
+\label{eq:generators}
+h_a^{(j)} = 2\,v_a \cdot \mathbf{J}, \qquad a \in \{1,2,3,4\}.
+\end{equation}
+For $j=1/2$, $2\mathbf{J} = \boldsymbol{\sigma} = (\sigma_x,\sigma_y,\sigma_z)$. The vertices are balanced ($\sum_{a=1}^4 v_a = 0$) and satisfy $v_a \cdot v_a = 3$ and $v_a \cdot v_b = -1$ for $a \neq b$.
+
+For any permutation $\sigma = (\sigma_1,\sigma_2,\sigma_3,\sigma_4) \in S_4$, with $\sigma_1$ acting first, define the four-kick unitary and eight-pulse reverse echo
+\begin{align}
+\label{eq:Uword}
+U_{\sigma,j}(y) &= e^{-iy h_{\sigma_4}^{(j)}} e^{-iy h_{\sigma_3}^{(j)}} e^{-iy h_{\sigma_2}^{(j)}} e^{-iy h_{\sigma_1}^{(j)}}, \\
+\label{eq:Wecho}
+W_{\sigma,j}(y) &= U_{\sigma,j}(y)\, U_{\sigma^R,j}(y)^*, \qquad \sigma^R = (\sigma_4,\sigma_3,\sigma_2,\sigma_1).
+\end{align}
+Because $\pi_j$ is a group homomorphism, $W_{\sigma,j}(y) = \pi_j(w_\sigma(y))$ for the fundamental element $w_\sigma(y) := W_{\sigma,1/2}(y) \in \SU(2)$. Define
+\begin{equation}
+\label{eq:zA}
+z(y) := \frac{\sin^2(\sqrt{3}\,y)}{3} \in \Bigl[0, \frac{1}{3}\Bigr], \qquad A(z) := 512z^4 - 256z^3 + 64z^2,
+\end{equation}
+and write $A(y) := A(z(y))$ by standard abuse of notation.
+
+\begin{lemma}[Common conjugacy invariant]
+\label{lem:common_class}
+For every permutation $\sigma \in S_4$ and every $y \in \mathbb{R}$,
+\begin{equation}
+\label{eq:half_trace}
+\frac{1}{2}\Tr_{V_{1/2}}\bigl(w_\sigma(y)\bigr) = q(y) := 1 - \frac{A(y)}{2}.
+\end{equation}
+Consequently, all $24$ echoes $\{w_\sigma(y) : \sigma \in S_4\}$ belong to a single conjugacy class in $\SU(2)$.
+\end{lemma}
+
+\begin{proof}
+Set $c = \cos(\sqrt{3}\,y)$ and $s = \sin(\sqrt{3}\,y)/\sqrt{3}$, so $c^2 + 3s^2 = 1$ and $s^2 = z(y)$. Because $(v_a \cdot \boldsymbol{\sigma})^2 = 3I$, each fundamental kick is $e^{-iy v_a\cdot\boldsymbol{\sigma}} = c I - i s (v_a \cdot \boldsymbol{\sigma})$. Left multiplication of $a I - i \mathbf{b}\cdot\boldsymbol{\sigma}$ by $c I - i s (v \cdot \boldsymbol{\sigma})$ acts on the quaternion coordinates $(a, \mathbf{b}) \in \mathbb{R}\times\mathbb{R}^3$ via
+\begin{equation}
+\label{eq:quat_mul}
+(a,\mathbf{b}) \longmapsto \bigl(ca - s\, v\cdot \mathbf{b},\; c\mathbf{b} + sa v + s\, v \times \mathbf{b}\bigr).
+\end{equation}
+The proper rotation group of the regular tetrahedron acts faithfully on $\{v_1,v_2,v_3,v_4\}$ as the alternating group $A_4 \subset S_4$. For any $\tau \in A_4$, let $u_\tau \in \SU(2)$ be a spin lift of the corresponding $\SO(3)$ rotation, and define $(\tau\sigma)_r := \tau(\sigma_r)$. Then $u_\tau (v_a \cdot \boldsymbol{\sigma}) u_\tau^* = v_{\tau(a)} \cdot \boldsymbol{\sigma}$, whence $w_{\tau\sigma}(y) = u_\tau w_\sigma(y) u_\tau^*$. The fundamental trace is therefore invariant on the two left $A_4$-orbits in $S_4$, namely the even and odd permutations.
+
+Evaluating the two orbit representatives $\sigma_{\mathrm{even}} = (1,2,3,4)$ and $\sigma_{\mathrm{odd}} = (2,1,3,4)$ by eight applications of~\eqref{eq:quat_mul} yields the identical bivariate polynomial in both parities:
+\begin{equation}
+\label{eq:cs_poly}
+\frac{1}{2}\Tr_{V_{1/2}}\bigl(w_\sigma(y)\bigr) = (c^2 - s^2)\bigl(c^6 + 13c^4 s^2 + 35c^2 s^4 + 79s^6\bigr).
+\end{equation}
+Substituting $s^2 = z$ and $c^2 = 1 - 3z$ gives
+\[
+(1 - 4z)\bigl[(1-3z)^3 + 13(1-3z)^2 z + 35(1-3z)z^2 + 79z^3\bigr] = 1 - 32z^2 + 128z^3 - 256z^4 = 1 - \frac{A(z)}{2}.
+\]
+(Both our Lean~4 theorem \texttt{lemma\_2\_1\_all24} and exact SymPy verifier also expand all $24$ permutations directly.) Finally, an element of $\SU(2)$ has eigenvalues $e^{\pm i\alpha}$ with $\alpha \in [0,\pi]$, and its conjugacy class is uniquely determined by its trace $2\cos\alpha$.
+\end{proof}
+
+Define the class angle $\alpha(y) \in [0,\pi]$ by
+\begin{equation}
+\label{eq:class_angle}
+q(y) = \cos\alpha(y), \qquad \alpha(y) \in [0,\pi].
+\end{equation}
+Since $1 - \cos\alpha = 2\sin^2(\alpha/2)$, we have $A(y) = 4\sin^2(\alpha(y)/2)$. Moreover, as we establish in Section~\ref{sec:link_pos}, $A(y) \le 320/81 < 4$ for all $y \in \mathbb{R}$, so $q(y) \in [-79/81, 1]$ and $\alpha(y) \in [0, \alpha_{\max}]$ with $\alpha_{\max} := \arccos(-79/81) \approx 2.91891 < \pi$.
+
+\section{Haar framing and the exact spin tower}
+\label{sec:haar_tower}
+
+For any probability distribution $\mu = (\mu_\sigma)_{\sigma \in S_4}$ on $S_4$ and any $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$, $y \in \mathbb{R}$, define the globally Haar-framed channel on $\End(V_j)$ by
+\begin{equation}
+\label{eq:channel_def}
+T_{j,y}^\mu(X) := \sum_{\sigma \in S_4} \mu_\sigma \int_{\SU(2)} \Ad_{\pi_j(g w_\sigma(y) g^{-1})}(X)\, dg,
+\end{equation}
+where $dg$ is normalized Haar measure on $\SU(2)$ and $\Ad_U(X) := U X U^*$.
+
+\begin{theorem}[Order-law universality and exact spectrum]
+\label{thm:spectrum}
+For every $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$ and $y \in \mathbb{R}$, the channel~\eqref{eq:channel_def} is independent of the order distribution $\mu$; denote it by $T_{j,y}$. It is unital, trace preserving, completely positive, $\SU(2)$-equivariant, and Hilbert--Schmidt self-adjoint. Under the multiplicity-free decomposition
+\begin{equation}
+\label{eq:cg_decomp}
+\End(V_j) = \bigoplus_{\ell=0}^{2j} V_\ell,
+\end{equation}
+$T_{j,y}$ acts as a scalar on each irreducible sector $V_\ell$ with eigenvalue
+\begin{equation}
+\label{eq:eigenvalues}
+\lambda_\ell(y) = \frac{\chi_\ell(w_0(y))}{2\ell+1} = \frac{U_{2\ell}(q(y))}{2\ell+1} =
+\begin{cases}
+\dfrac{\sin((2\ell+1)\alpha(y))}{(2\ell+1)\sin\alpha(y)}, & \alpha(y) \in (0,\pi), \\[8pt]
+1, & \alpha(y) \in \{0,\pi\},
+\end{cases}
+\end{equation}
+with multiplicity $2\ell+1$, where $w_0(y) := \exp(-i\alpha(y)\sigma_z) = \mathrm{diag}(e^{-i\alpha(y)}, e^{i\alpha(y)})$ and $U_n$ denotes the Chebyshev polynomial of the second kind.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:common_class}, for each $\sigma \in S_4$ there exists $k_\sigma(y) \in \SU(2)$ such that $w_\sigma(y) = k_\sigma(y) w_0(y) k_\sigma(y)^{-1}$. Right-invariance of Haar measure yields $\int_{\SU(2)} \Ad_{\pi_j(g w_\sigma(y) g^{-1})}\,dg = \int_{\SU(2)} \Ad_{\pi_j(g w_0(y) g^{-1})}\,dg$ for every $\sigma$, removing $\mu$ identically. As a convex mixture of unitary conjugations, $T_{j,y}$ is unital and CPTP. Left-invariance of Haar measure implies $\SU(2)$-equivariance. Because $w_0(y)^{-1} = \sigma_x w_0(y) \sigma_x^{-1}$ lies in the same $\SU(2)$ conjugacy class as $w_0(y)$, the Hilbert--Schmidt adjoint satisfies $(T_{j,y})^* = T_{j,y}$.
+
+Because~\eqref{eq:cg_decomp} is multiplicity free, Schur's lemma forces $T_{j,y}|_{V_\ell} = \lambda_\ell(y) I_{V_\ell}$. Taking the trace on $V_\ell$ yields $(2\ell+1)\lambda_\ell(y) = \Tr_{V_\ell}(\Ad_{\pi_j(w_0(y))}) = \chi_\ell(w_0(y))$. Since $w_0(y) = \exp(-i\alpha(y)\sigma_z)$ acts on $V_\ell$ with eigenvalues $\{e^{-2im\alpha(y)} : m = -\ell,\dots,\ell\}$, the Weyl character formula gives $\chi_\ell(w_0(y)) = \sum_{m=-\ell}^{\ell} e^{-2im\alpha(y)} = U_{2\ell}(\cos\alpha(y))$, which equals $\sin((2\ell+1)\alpha)/\sin\alpha$ for $\alpha \in (0,\pi)$ and extends continuously to $U_{2\ell}(\pm 1) = 2\ell+1$ (giving $\lambda_\ell = 1$) at $\alpha \in \{0,\pi\}$.
+\end{proof}
+
+Notice that once global $\SU(2)$ framing is applied, averaging over $S_4$ is completely redundant. Conversely, averaging only over the $24$ orders yields at most tetrahedral symmetry and does not generally render higher-spin sectors scalar.
+
+\section{Exact finite-frame realizations}
+\label{sec:finite_frames}
+
+The Haar integral in~\eqref{eq:channel_def} can be replaced \emph{exactly} by a finite positive-weight orientation average, with no sampling limit. Two constructions arise depending on whether the controller knows the realized echo order $\sigma$ (and pulse size $y$) or must use a single order-oblivious frame list.
+
+Fix $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$ and set
+\begin{equation}
+\label{eq:bandlimit_params}
+L := 4j, \qquad N := L + 1 = 4j + 1, \qquad r := 2j + 1.
+\end{equation}
+Define equally spaced azimuths $\phi_a := 2\pi a/N$ and $\psi_b := 2\pi b/N$ ($a,b \in \{0,\dots,N-1\}$), and let $(x_c, \omega_c)_{c=1}^r$ be the $r$-point Gauss--Legendre nodes and weights on $[-1,1]$, so $\omega_c > 0$ and $\sum_{c=1}^r \omega_c = 2$. Put $\beta_c := \arccos x_c \in (0,\pi)$ and choose arbitrary $\SU(2)$ lifts of the Euler rotations
+\begin{equation}
+\label{eq:euler_frames}
+g_{ac} := R_z(\phi_a) R_y(\beta_c), \qquad g_{abc} := R_z(\phi_a) R_y(\beta_c) R_z(\psi_b),
+\end{equation}
+where $R_z(\phi) = \exp(-i\frac{\phi}{2}\sigma_z)$ and $R_y(\beta) = \exp(-i\frac{\beta}{2}\sigma_y)$.
+
+\begin{theorem}[Exact finite global frames]
+\label{thm:finite_frames}
+Fix $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$ and $y \in \mathbb{R}$, and let
+\begin{equation}
+\label{eq:ztorus_rep}
+w_0(y) := \exp\bigl(-i\alpha(y)\sigma_z\bigr) = \mathrm{diag}\bigl(e^{-i\alpha(y)}, e^{i\alpha(y)}\bigr) \in T_z \subset \SU(2)
+\end{equation}
+be the canonical $z$-torus representative of the common echo conjugacy class.
+\begin{enumerate}
+  \item \textbf{Order-conditioned frame ($z$-torus aligned).} For each $\sigma \in S_4$, choose $k_\sigma(y) \in \SU(2)$ such that
+  \begin{equation}
+  \label{eq:ztorus_conj}
+  w_\sigma(y) = k_\sigma(y)\, w_0(y)\, k_\sigma(y)^{-1}
+  \end{equation}
+  (explicitly, writing $w_\sigma(y) = \cos\alpha\,I - i\sin\alpha\,\hat{\mathbf{n}}_\sigma\cdot\boldsymbol{\sigma}$ with unit axis $\hat{\mathbf{n}}_\sigma = (\sin\vartheta_\sigma\cos\varphi_\sigma,\,\allowbreak \sin\vartheta_\sigma\sin\varphi_\sigma,\,\allowbreak \cos\vartheta_\sigma)$ when $\sin\alpha > 0$, one may take $k_\sigma(y) = R_z(\varphi_\sigma) R_y(\vartheta_\sigma)$; if $\sin\alpha = 0$, take $k_\sigma(y) = I$). Putting $h_{ac}^{(\sigma)} := g_{ac} k_\sigma(y)^{-1}$, we have for every $X \in \End(V_j)$,
+  \begin{equation}
+  \label{eq:frame_conditioned}
+  T_{j,y}(X) = \sum_{a=0}^{N-1} \sum_{c=1}^{r} \frac{\omega_c}{2N}\, \Ad_{\pi_j\bigl(h_{ac}^{(\sigma)} w_\sigma(y) (h_{ac}^{(\sigma)})^{-1}\bigr)}(X).
+  \end{equation}
+  This uses exactly $Nr = (4j+1)(2j+1)$ positive-weight orientations.
+  \item \textbf{Order-oblivious frame.} For every $\sigma \in S_4$ and every $X \in \End(V_j)$—without requiring any knowledge of $\sigma$ or any $z$-torus conjugator $k_\sigma(y)$—
+  \begin{equation}
+  \label{eq:frame_oblivious}
+  T_{j,y}(X) = \sum_{a=0}^{N-1} \sum_{b=0}^{N-1} \sum_{c=1}^{r} \frac{\omega_c}{2N^2}\, \Ad_{\pi_j\bigl(g_{abc} w_\sigma(y) g_{abc}^{-1}\bigr)}(X).
+  \end{equation}
+  This uses exactly $N^2 r = (4j+1)^2(2j+1)$ positive-weight orientations.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Let $\mathcal{W} = \End(V_j)$, let $\rho_j(g) := \Ad_{\pi_j(g)}$ on $\mathcal{W}$, and let $R_0 := \rho_j(w_0(y))$. By~\eqref{eq:cg_decomp}, $R_0 \in \bigoplus_{\ell=0}^{2j} \End(V_\ell)$. Under conjugation $A \mapsto \rho_j(g) A \rho_j(g)^*$, each $\End(V_\ell) \cong V_\ell \otimes V_\ell^*$ decomposes into integer-spin representations $V_J$ with $0 \le J \le 2\ell \le 4j = L$. Hence every matrix entry of $g \mapsto \rho_j(g) R_0 \rho_j(g)^*$ lies in the span of Wigner matrix elements $D_{mn}^J(g)$ with $0 \le J \le L$ and $|m|,|n| \le J$.
+
+\emph{Part 1.} Because $h_{ac}^{(\sigma)} w_\sigma(y) (h_{ac}^{(\sigma)})^{-1} = g_{ac} w_0(y) g_{ac}^{-1}$ by~\eqref{eq:ztorus_conj}, the right side of~\eqref{eq:frame_conditioned} averages $\rho_j(g_{ac}) R_0 \rho_j(g_{ac})^*$. Because $w_0(y) \in T_z$ commutes with $R_z(\psi)$, $R_0$ is invariant under the axial stabilizer $\rho_j(R_z(\psi))$, so only $n=0$ matrix elements $D_{m0}^J(\phi,\beta,0) = e^{-im\phi} d_{m0}^J(\beta)$ ($0 \le J \le L$, $|m| \le J$) appear. For every nonzero $|m| \le L < N$, the $N$-point trapezoidal sum vanishes identically: $\frac{1}{N}\sum_{a=0}^{N-1} e^{-im\phi_a} = \delta_{m,0}$. The surviving $m=0$ term is $d_{00}^J(\beta) = P_J(\cos\beta)$. Because $r$-point Gauss--Legendre quadrature integrates all polynomials of degree at most $2r - 1 = 4j + 1 > L$ exactly,
+\[
+\frac{1}{2}\sum_{c=1}^{r} \omega_c P_J(x_c) = \frac{1}{2}\int_{-1}^{1} P_J(x)\, dx = \delta_{J,0}, \qquad 0 \le J \le L.
+\]
+Hence~\eqref{eq:frame_conditioned} reproduces the Haar integral identically, with positive weights summing to $N \cdot 2/(2N) = 1$.
+
+\emph{Part 2.} For arbitrary $w_\sigma(y)$ without $z$-torus alignment, the matrix entries of $g \mapsto \rho_j(g) \rho_j(w_\sigma(y)) \rho_j(g)^*$ are linear combinations of $D_{mn}^J(\phi,\beta,\psi) = e^{-im\phi} d_{mn}^J(\beta) e^{-in\psi}$ ($0 \le J \le L$, $|m|,|n| \le J$). Averaging over both $\phi_a$ and $\psi_b$ annihilates all terms with $m \neq 0$ or $n \neq 0$, leaving only $d_{00}^J(\beta) = P_J(\cos\beta)$, which the same $r$-point Gauss--Legendre rule integrates exactly. Finally, the choice of $\pm$ lift in $\SU(2)$ is immaterial because $-I$ acts trivially under $\Ad_{\pi_j}$.
+\end{proof}
+
+\begin{remark}[Necessity of $z$-torus alignment in~\eqref{eq:frame_conditioned}]
+\label{rem:ztorus_necessity}
+Hypothesis~\eqref{eq:ztorus_conj} requiring $w_0(y) \in T_z$ is strictly necessary for the quadratic frame law~\eqref{eq:frame_conditioned}. Already at $j=1/2$ ($N=3$, $r=2$, $x_c = \pm 1/\sqrt{3}$, $\omega_c = 1$), if one replaces $w_0$ by a non-$z$-torus element of the same conjugacy class:
+\begin{enumerate}
+  \item Taking $w_x = \exp(-i\frac{\pi}{4}\sigma_x)$ ($\alpha = \pi/4$, $\lambda_1 = 1/3$) with $k_\sigma = I$, the $6$-frame average~\eqref{eq:frame_conditioned} acts on the Pauli basis $(\sigma_x,\sigma_y,\sigma_z)$ of $V_1$ as
+  \[
+  \begin{pmatrix}
+  1/6 & \sqrt{2/3} & 0 \\
+  -\sqrt{2/3} & 1/6 & 0 \\
+  0 & 0 & 2/3
+  \end{pmatrix} \neq \frac{1}{3} I_3,
+  \]
+  which is not even self-adjoint, and whose symmetrized part $\mathrm{diag}(1/6, 1/6, 2/3)$ still fails to be isotropic.
+  \item Taking the actual echo $w_{(1,2,3,4)}(y)$ (whose leading rotation axis approaches $\hat{\mathbf{y}}$ as $y \to 0$) with $k_{(1,2,3,4)} = I$ yields the $(z,z)$-entry $1 - 128y^4 + O(y^6)$ on $V_1$, disagreeing with $\lambda_1(y) = 1 - \frac{256}{3}y^4 + O(y^6)$.
+\end{enumerate}
+By contrast, the $18$-frame order-oblivious rule~\eqref{eq:frame_oblivious} evaluates to $\lambda_1(\alpha) I_3$ identically for every conjugacy-class representative.
+\end{remark}
+
+The product cubatures used in Theorem~\ref{thm:finite_frames} are classical spherical-harmonic rules~\cite{McEwen2011,Schaeffer2013}; we make no claim of minimal frame cardinality or new spherical designs.
+
+\section{Exact link reflection positivity and complete global classification}
+\label{sec:link_pos}
+
+For any Hilbert--Schmidt self-adjoint operator $T$ on $\End(V_j)$ and any finite sequence $(X_p)_{p=0}^{P} \subset \End(V_j)$ ($P \in \mathbb{Z}_{\ge 0}$), define the site and link reflection forms
+\begin{equation}
+\label{eq:site_link_forms}
+\mathcal{S} = \sum_{p,q=0}^{P} \langle X_p, T^{p+q} X_q \rangle_{\HS}, \qquad
+\mathcal{L} = \sum_{p,q=0}^{P} \langle X_p, T^{p+q+1} X_q \rangle_{\HS}.
+\end{equation}
+The site form equals $\bigl\|\sum_{p=0}^P T^p X_p\bigr\|_{\HS}^2 \ge 0$ automatically, while $\mathcal{L} \ge 0$ for all finite data $(X_p)$ if and only if $T \ge 0$ in the operator sense on $(\End(V_j), \langle\cdot,\cdot\rangle_{\HS})$.
+
+We first record the exact monotonicity and range of the architecture polynomial $A(z)$ from~\eqref{eq:zA}. Its derivative factors as
+\begin{equation}
+\label{eq:dAdz}
+\frac{dA}{dz} = 128z(16z^2 - 6z + 1) = 128z\Bigl[\Bigl(4z - \frac{3}{4}\Bigr)^2 + \frac{7}{16}\Bigr],
+\end{equation}
+which vanishes at $z=0$ and is \emph{strictly positive} for every $z > 0$. Furthermore, $\frac{dz}{dy} = \frac{1}{\sqrt{3}}\sin(2\sqrt{3}\,y) > 0$ on $(0, \frac{\pi}{2\sqrt{3}})$. Because $z(y)$ is even and $\frac{\pi}{\sqrt{3}}$-periodic with reflection symmetry $z(\frac{\pi}{\sqrt{3}} - y) = z(y)$, every distinct value of $(A(y), \alpha(y))$ occurs on the fundamental half-period $y \in [0, y_{\max}]$, where $y_{\max} := \frac{\pi}{2\sqrt{3}} \approx 0.90690$. On $[0, y_{\max}]$, $y \mapsto A(y)$ is a strictly increasing bijection onto $[0, A_{\max}]$ with
+\begin{equation}
+\label{eq:Amax}
+A_{\max} := A\!\left(\frac{1}{3}\right) = \frac{320}{81} < 4, \qquad q_{\min} := 1 - \frac{A_{\max}}{2} = -\frac{79}{81} > -1,
+\end{equation}
+and $y \mapsto \alpha(y)$ is a strictly increasing bijection onto $[0, \alpha_{\max}]$ with
+\begin{equation}
+\label{eq:alphamax}
+\alpha_{\max} := \arccos\!\left(-\frac{79}{81}\right) \approx 2.9189106 < \pi.
+\end{equation}
+
+\begin{theorem}[Maximal connected link-positive window]
+\label{thm:link_pos}
+Fix $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$. On the pulse component attached to $y=0$ inside $[0, y_{\max}]$,
+\begin{equation}
+\label{eq:conn_window}
+T_{j,y} \ge 0 \quad\Longleftrightarrow\quad 0 \le \alpha(y) \le \frac{\pi}{4j+1}.
+\end{equation}
+The transfer $T_{j,y}$ is strictly positive when the upper inequality is strict. Its endpoint $y_j \in (0, y_{\max})$ is the unique solution in $[0, y_{\max}]$ of
+\begin{equation}
+\label{eq:endpoint_eq}
+A(y_j) = 4\sin^2\!\left(\frac{\pi}{2(4j+1)}\right).
+\end{equation}
+At $y = y_j$, only the top eigenvalue $\lambda_{2j}(y_j) = 0$ vanishes; immediately above $y_j$, $\lambda_{2j}(y) < 0$.
+\end{theorem}
+
+\begin{proof}
+For $0 < \alpha < \frac{\pi}{4j+1}$, every odd multiple $(2\ell+1)\alpha$ ($0 \le \ell \le 2j$) lies in $(0,\pi)$, so every $\lambda_\ell(y)$ in~\eqref{eq:eigenvalues} is strictly positive. At $\alpha = \frac{\pi}{4j+1}$, $(4j+1)\alpha = \pi$ makes $\lambda_{2j} = 0$ while $\lambda_\ell > 0$ for $0 \le \ell < 2j$. Immediately above $\frac{\pi}{4j+1}$, $\sin((4j+1)\alpha) < 0$. Because $4\sin^2(\frac{\pi}{2(4j+1)}) \le 4\sin^2(\frac{\pi}{6}) = 1 < \frac{320}{81} = A_{\max}$ for all $j \ge 1/2$, strict monotonicity~\eqref{eq:dAdz} guarantees a unique solution $y_j \in (0, y_{\max})$ to~\eqref{eq:endpoint_eq}.
+\end{proof}
+
+We now completely solve the global positivity classification across all spins, resolving the disconnected-island question left open in v1.
+
+\begin{theorem}[Complete global link-positivity classification and exact spin-$3$ cutoff]
+\label{thm:global_islands}
+Fix $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$.
+\begin{enumerate}
+  \item As a function of the class angle $\alpha \in [0,\pi]$, the full positivity set $\mathcal{P}_j := \{\alpha \in [0,\pi] : \lambda_\ell(\alpha) \ge 0 \text{ for all } 0 \le \ell \le 2j\}$ is exactly the union of two symmetric boundary intervals:
+  \begin{equation}
+  \label{eq:global_Pj}
+  \mathcal{P}_j = \Bigl[0, \frac{\pi}{4j+1}\Bigr] \;\cup\; \Bigl[\frac{4j}{4j+1}\pi, \pi\Bigr],
+  \end{equation}
+  with no interior positive islands anywhere in $\bigl(\frac{\pi}{4j+1}, \frac{4j}{4j+1}\pi\bigr)$.
+  \item Under the tetrahedral pulse map $y \in [0, y_{\max}] \mapsto \alpha(y) \in [0, \alpha_{\max}]$, the mirror island $\bigl[\frac{4j}{4j+1}\pi, \alpha_{\max}\bigr]$ is nonempty if and only if
+  \begin{equation}
+  \label{eq:mirror_cond}
+  \sin\!\left(\frac{\pi}{2(4j+1)}\right) \ge \frac{1}{9},
+  \end{equation}
+  which holds \textbf{if and only if} $j \in \{\frac{1}{2}, 1, \frac{3}{2}, 2, \frac{5}{2}, 3\}$ ($4j+1 \le 13$). In those six cases, the global link-positive set on $[0, y_{\max}]$ is $[0, y_j] \cup [y_j^{\mathrm{mir}}, y_{\max}]$, where $y_j^{\mathrm{mir}}$ uniquely solves $A(y_j^{\mathrm{mir}}) = 4\cos^2[\pi/(2(4j+1))]$.
+  \item For every $j \ge \frac{7}{2}$ ($4j+1 \ge 15$), the mirror island lies strictly beyond $\alpha_{\max}$, so $[0, y_j]$ is the \emph{entire} global link-reflection-positive set on $[0, y_{\max}]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Because $U_{2\ell}(-q) = U_{2\ell}(q)$ is an even polynomial of $q = \cos\alpha$, we have $\lambda_\ell(\pi - \alpha) = \lambda_\ell(\alpha)$ for every $\ell \ge 0$ and $\alpha \in [0,\pi]$. Thus $\alpha \in \mathcal{P}_j \iff \pi - \alpha \in \mathcal{P}_j$. By Theorem~\ref{thm:link_pos}, $[0, \frac{\pi}{4j+1}] \subset \mathcal{P}_j$, hence $[\frac{4j}{4j+1}\pi, \pi] \subset \mathcal{P}_j$.
+
+Suppose now $\alpha \in \bigl(\frac{\pi}{4j+1}, \frac{\pi}{2}\bigr]$. If $\alpha \in (\frac{\pi}{3}, \frac{\pi}{2}]$, then $3\alpha \in (\pi, \frac{3\pi}{2}]$ gives $\sin(3\alpha) < 0$, so $\lambda_1(\alpha) < 0$ (and $\ell=1 \le 2j$ exists because $j \ge 1/2$). If instead $\alpha \in \bigl(\frac{\pi}{4j+1}, \frac{\pi}{3}\bigr]$, let $\ell_0 \ge 1$ be the smallest integer such that $(2\ell_0+1)\alpha > \pi$. Because $(4j+1)\alpha > \pi$, we have $\ell_0 \le 2j$. Minimality of $\ell_0$ gives $(2\ell_0 - 1)\alpha \le \pi$, whence
+\[
+\pi < (2\ell_0 + 1)\alpha = (2\ell_0 - 1)\alpha + 2\alpha \le \pi + \frac{2\pi}{3} = \frac{5\pi}{3} < 2\pi.
+\]
+Hence $\sin((2\ell_0+1)\alpha) < 0$ and $\lambda_{\ell_0}(\alpha) < 0$. By the symmetry $\alpha \mapsto \pi - \alpha$, no point of $(\frac{\pi}{2}, \frac{4j}{4j+1}\pi)$ lies in $\mathcal{P}_j$ either, proving~\eqref{eq:global_Pj}.
+
+Finally, $\frac{4j}{4j+1}\pi \le \alpha_{\max} = \arccos(-79/81)$ holds if and only if $\frac{\pi}{4j+1} \ge \pi - \alpha_{\max} = \arccos(79/81)$, i.e., $2\sin^2\!\bigl(\frac{\pi}{2(4j+1)}\bigr) = 1 - \cos\!\bigl(\frac{\pi}{4j+1}\bigr) \ge 1 - \frac{79}{81} = \frac{2}{81}$, which is equivalent to~\eqref{eq:mirror_cond}. Using $3.1415 < \pi < 3.1416$ and the elementary bounds $x - x^3/6 < \sin x < x$ ($x>0$), at $j=3$ ($2(4j+1)=26$) we have $\sin(\pi/26) > 0.12053 > 1/9 \approx 0.11111$, whereas at $j=7/2$ ($2(4j+1)=30$) we have $\sin(\pi/30) < \pi/30 < 0.10472 < 1/9$ (both inequalities are kernel-checked in Lean~4). Monotonicity of $\sin(\pi/(2(4j+1)))$ in $j$ completes the proof.
+\end{proof}
+
+In the strict connected window $y \in (0, y_j)$, define the finite-pulse Osterwalder--Schrader (OS) transfer Hamiltonian and mass tower
+\begin{equation}
+\label{eq:os_ham}
+H_{j,y} := -\frac{1}{4y^4}\log T_{j,y}, \qquad m_\ell(y) := -\frac{1}{4y^4}\log\lambda_\ell(y), \qquad 0 \le \ell \le 2j.
+\end{equation}
+Because $\sinc(x) = (\sin x)/x$ is strictly decreasing on $(0,\pi]$, we obtain the strict spectral and mass ordering
+\begin{equation}
+\label{eq:mass_order}
+1 = \lambda_0(y) > \lambda_1(y) > \cdots > \lambda_{2j}(y) > 0, \qquad 0 = m_0(y) < m_1(y) < m_2(y) < \cdots < m_{2j}(y)
+\end{equation}
+for all $y \in (0, y_j)$ (with $\lambda_{2j}(y_j) = 0$ at the endpoint). In particular, the first nonzero mass $m_1(y)$ is the same function of $y$ for every $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$ whenever $y \in (0, y_j)$. Table~\ref{tab:endpoints} records exact endpoints $y_j$ and mirror-island entry points $y_j^{\mathrm{mir}}$.
+
+\begin{table}[t]
+\centering
+\small
+\caption{Exact connected link-positive endpoints $y_j$ from~\eqref{eq:endpoint_eq} and mirror-island entry points $y_j^{\mathrm{mir}}$ from Theorem~\ref{thm:global_islands} on $[0, y_{\max}]$ ($y_{\max} = \pi/(2\sqrt{3}) \approx 0.906899682$).}
+\label{tab:endpoints}
+\begin{tabular}{@{}rccrcc@{}}
+\toprule
+$j$ & $N = 4j+1$ & $y_j$ & $y_j^{\mathrm{mir}}$ & Mirror island? & Rel.\ err.\ of~\eqref{eq:series_rev} \\
+\midrule
+$1/2$ & $3$  & $0.455698535295322$ & $0.721700973974776$ & Yes & $4.70 \times 10^{-3}$ \\
+$1$   & $5$  & $0.320178428422975$ & $0.803865525614132$ & Yes & $3.55 \times 10^{-3}$ \\
+$3/2$ & $7$  & $0.259660967397034$ & $0.839118728713806$ & Yes & $1.48 \times 10^{-3}$ \\
+$2$   & $9$  & $0.224049291864104$ & $0.860292529747716$ & Yes & $7.28 \times 10^{-4}$ \\
+$5/2$ & $11$ & $0.199948184979076$ & $0.875944766617512$ & Yes & $4.07 \times 10^{-4}$ \\
+$3$   & $13$ & $0.182254064678767$ & $0.890665126239150$ & Yes & $2.49 \times 10^{-4}$ \\
+\midrule
+$7/2$ & $15$ & $0.168554222428812$ & --- & No & $1.63 \times 10^{-4}$ \\
+$5$   & $21$ & $0.140751807450614$ & --- & No & $6.01 \times 10^{-5}$ \\
+$10$  & $41$ & $0.099304268084316$ & --- & No & $8.15 \times 10^{-6}$ \\
+$20$  & $81$ & $0.070140459670515$ & --- & No & $1.06 \times 10^{-6}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Fixed-rank fuzzy-sphere heat flow}
+\label{sec:fixed_rank}
+
+Write $L_\ell := \ell(\ell+1)$. Exact small-pulse series expansion of~\eqref{eq:zA} and~\eqref{eq:eigenvalues} gives
+\begin{align}
+\label{eq:lam_exp}
+\lambda_\ell(y) &= 1 - \frac{128}{3} L_\ell y^4 + 256 L_\ell y^6 + \left(\frac{8192}{15} L_\ell^2 - \frac{20096}{15} L_\ell\right) y^8 + O(y^{10}), \\
+\label{eq:mass_exp}
+m_\ell(y) &= \frac{32}{3} L_\ell - 64 L_\ell y^2 + \left(\frac{4096}{45} L_\ell^2 + \frac{5024}{15} L_\ell\right) y^4 + O(y^6).
+\end{align}
+Therefore, for each fixed $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$,
+\begin{equation}
+\label{eq:fuzzy_lap}
+\lim_{y \to 0} H_{j,y} = \frac{32}{3} \Delta_j, \qquad \Delta_j|_{V_\ell} = \ell(\ell+1) I_{V_\ell}.
+\end{equation}
+For any $t > 0$, the limiting spin-$j$ heat trace
+\begin{equation}
+\label{eq:heat_trace}
+Z_j(t) := \Tr_{\End(V_j)}\bigl(e^{-t \frac{32}{3}\Delta_j}\bigr) = \sum_{\ell=0}^{2j} (2\ell+1) e^{-(32/3) t \ell(\ell+1)}
+\end{equation}
+converges to the scalar round-sphere heat trace $Z_\infty(t) := \sum_{\ell=0}^{\infty} (2\ell+1) e^{-(32/3) t \ell(\ell+1)}$. Setting $b := 32t/3 > 0$, $K := 2j+1$, and $\rho := e^{-b(2K+1)} \in (0,1)$, we have for every $t > 0$:
+\begin{equation}
+\label{eq:heat_tail}
+0 \le Z_\infty(t) - Z_j(t) \le e^{-b K(K+1)} \left(\frac{2K+1}{1 - \rho} + \frac{2\rho}{(1 - \rho)^2}\right).
+\end{equation}
+Indeed, indexing the tail by $\ell = K + k$ ($k \ge 0$) gives $\ell(\ell+1) = K(K+1) + k(2K+1) + k^2 \ge K(K+1) + k(2K+1)$, and summing $\sum_{k=0}^\infty (2K+1+2k)\rho^k$ yields~\eqref{eq:heat_tail}.
+
+\section{Double scaling, the \texorpdfstring{$\sinc$}{sinc} phase, and the critical boundary layer}
+\label{sec:double_scaling}
+
+To probe the simultaneous large-spin and small-pulse ultraviolet regime, set
+\begin{equation}
+\label{eq:double_scale}
+N := 4j + 1, \qquad y_N := \frac{\xi}{\sqrt{N}}, \qquad \xi > 0.
+\end{equation}
+Expanding~\eqref{eq:zA} gives
+\begin{equation}
+\label{eq:A_series}
+A(y) = 64y^4 - 384y^6 + \frac{6976}{5} y^8 + O(y^{10}),
+\end{equation}
+and because $A = 4\sin^2(\alpha/2)$, we obtain $\alpha(y) = 8y^2 - 24y^4 + O(y^6)$, hence
+\begin{equation}
+\label{eq:N_alpha}
+N \alpha(y_N) = 8\xi^2 + O_\xi(N^{-1}).
+\end{equation}
+
+\begin{theorem}[Uniform $\sinc$ tower and sharp full-tower phase boundary]
+\label{thm:sinc_tower}
+Set $u_{N,\ell} := (2\ell+1)/N \in (0,1]$ for $0 \le \ell \le 2j$. Uniformly over all $0 \le \ell \le 2j$,
+\begin{equation}
+\label{eq:sinc_unif}
+\lambda_\ell(y_N) = \sinc(8\xi^2 u_{N,\ell}) + O_\xi(N^{-1}), \qquad \sinc(x) := \frac{\sin x}{x}.
+\end{equation}
+Consequently,
+\begin{equation}
+\label{eq:xi_c}
+\xi_c := \sqrt{\frac{\pi}{8}}
+\end{equation}
+is the sharp boundary for positivity of the entire asymptotic tower: if $0 < \xi < \xi_c$, then $\lambda_\ell(y_N) > 0$ for all $0 \le \ell \le 2j$ and all sufficiently large $j$; if $\xi > \xi_c$, then some rank sector is strictly negative for all sufficiently large $j$; at $\xi = \xi_c$, $\lambda_{2j}(y_N) \to 0$.
+
+Moreover, for $0 < \xi < \xi_c$, uniformly over $0 \le \ell \le 2j$,
+\begin{equation}
+\label{eq:mass_profile}
+\frac{m_\ell(y_N)}{N^2} = \Phi_\xi(u_{N,\ell}) + O_\xi(N^{-1}), \qquad \Phi_\xi(u) := -\frac{\log\sinc(8\xi^2 u)}{4\xi^4}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Rewrite $\lambda_\ell(y_N) = \sinc\bigl(u_{N,\ell} N\alpha(y_N)\bigr) \cdot \frac{\alpha(y_N)}{\sin\alpha(y_N)}$. Because $\alpha(y_N) = O_\xi(N^{-1})$, we have $\alpha(y_N)/\sin\alpha(y_N) = 1 + O_\xi(N^{-2})$. Since $\sinc$ is globally Lipschitz on $\mathbb{R}$ and $0 < u_{N,\ell} \le 1$,~\eqref{eq:N_alpha} yields~\eqref{eq:sinc_unif} uniformly in $\ell$.
+
+If $0 < \xi < \xi_c$, then $8\xi^2 < \pi$, so $\sinc(8\xi^2 u) \ge \sinc(8\xi^2) > 0$ for all $u \in [0,1]$, ensuring full-tower positivity for large $N$. If $\xi > \xi_c$, put $B := 8\xi^2 > \pi$ and select an interior point $u_* \in (\frac{\pi}{B}, \min\{\frac{2\pi}{B}, 1\})$, where $\sinc(B u_*) < 0$. Because the grid $\{u_{N,\ell}\}$ has mesh $2/N$, a rank $\ell$ with $u_{N,\ell}$ arbitrarily close to $u_*$ is strictly negative for all large $N$. (Note that $\lambda_{2j}(y_N) \to \sinc(B)$ itself alternates sign in successive $\sinc$ bands; negativity is asserted for some sector $\ell$, not uniformly for $\ell=2j$.) For $0 < \xi < \xi_c$, $\lambda_\ell(y_N)$ is uniformly bounded away from zero for large $N$, so $\log$ is uniformly Lipschitz on its range; dividing by $4y_N^4 = 4\xi^4 / N^2$ yields~\eqref{eq:mass_profile}.
+\end{proof}
+
+As $\xi \to 0$, $\Phi_\xi(u) = \frac{8}{3}u^2 + O(\xi^4 u^4)$, matching the fuzzy Laplacian scaling $(32/3)\ell(\ell+1)/N^2 \sim (8/3)u^2$.
+
+\begin{corollary}[Ultraviolet heat-trace law]
+\label{cor:uv_heat}
+For every $0 < \xi < \xi_c$ and every $\tau > 0$,
+\begin{equation}
+\label{eq:uv_heat}
+\lim_{j \to \infty} \frac{1}{N^2}\Tr_{\End(V_j)}\!\exp\!\left(-\frac{\tau}{N^2} H_{j,\xi/\sqrt{N}}\right) = \frac{1}{2}\int_0^1 u\, e^{-\tau \Phi_\xi(u)}\, du.
+\end{equation}
+\end{corollary}
+
+\begin{proof}
+The left side equals $\frac{1}{2}\sum_{\ell=0}^{2j} \frac{2}{N} u_{N,\ell} e^{-\tau m_\ell(y_N)/N^2}$. Uniform convergence~\eqref{eq:mass_profile} on $[0,1]$ converts this Riemann sum (with mesh $2/N$) into the stated integral.
+\end{proof}
+
+Series reversion of~\eqref{eq:endpoint_eq} using~\eqref{eq:A_series} gives the asymptotic expansion of the exact connected endpoint:
+\begin{equation}
+\label{eq:series_rev}
+y_j = \sqrt{\frac{\pi}{8N}}\left[1 + \frac{3\pi}{16N} + \frac{401\pi^2}{7680 N^2} + O(N^{-3})\right].
+\end{equation}
+The $O(N^{-1})$ correction resolves the critical boundary layer itself.
+
+\begin{proposition}[Critical boundary layer]
+\label{prop:boundary_layer}
+Let $\xi_c = \sqrt{\pi/8}$ and define, for any $s \in \mathbb{R}$,
+\begin{equation}
+\label{eq:bl_scaling}
+y_N(s) := \frac{\xi_c}{\sqrt{N}}\left(1 + \frac{s}{N}\right).
+\end{equation}
+Then the highest-rank eigenvalue satisfies
+\begin{equation}
+\label{eq:bl_law}
+\lim_{N \to \infty} N\,\lambda_{2j}(y_N(s)) = \frac{3\pi}{8} - 2s.
+\end{equation}
+Thus the finite-size sign change occurs at $s = 3\pi/16$, matching the leading $N^{-1}$ shift in~\eqref{eq:series_rev}.
+\end{proposition}
+
+\begin{proof}
+From $\alpha(y) = 8y^2 - 24y^4 + O(y^6)$ and $8\xi_c^2 = \pi$, substituting~\eqref{eq:bl_scaling} gives
+\[
+N\alpha(y_N(s)) = 8\xi_c^2\left(1 + \frac{2s}{N}\right) - \frac{24\xi_c^4}{N} + O(N^{-2}) = \pi + \frac{2\pi(s - 3\pi/16)}{N} + O(N^{-2}).
+\]
+Hence $\sin(N\alpha(y_N(s))) = -\frac{2\pi(s - 3\pi/16)}{N} + O(N^{-2})$, while $N\sin\alpha(y_N(s)) \to \pi$. Since $N\lambda_{2j} = N\sin(N\alpha)/(N\sin\alpha)$, taking $N \to \infty$ gives~\eqref{eq:bl_law}.
+\end{proof}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig1_spectrum_and_scaling.pdf}
+\caption{Left: highest-rank eigenvalue $\lambda_{2j}(y)$ and exact connected endpoints $y_j$ (filled circles) for $j \in \{1/2, 1, 2, 5\}$. Oscillations beyond $y_j$ explain why Theorem~\ref{thm:link_pos} isolates the component connected to $y=0$. Right: uniform convergence of $\lambda_\ell(y_N)$ to $\sinc(8\xi^2 u)$ at $\xi = 0.48 < \sqrt{\pi/8}$.}
+\label{fig:spec_scaling}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/fig2_boundary_layer_and_islands.pdf}
+\caption{Left: convergence of the scaled top eigenvalue $N\lambda_{2j}(y_N(s))$ to the critical boundary-layer law $\frac{3\pi}{8} - 2s$ (Proposition~\ref{prop:boundary_layer}), crossing zero at $s = 3\pi/16$. Right: complete global link-positivity phase diagram $\mathcal{P}_j$ (Theorem~\ref{thm:global_islands}) showing the connected window $[0,\pi/(4j+1)]$, the mirror island $[\frac{4j}{4j+1}\pi,\pi]$, and the tetrahedral reach ceiling $\alpha_{\max}/\pi = \arccos(-79/81)/\pi$, which intersects the mirror island if and only if $j \le 3$.}
+\label{fig:bl_islands}
+\end{figure}
+
+\section{Poissonized CPTP dynamics and a connected Hilbert--Schmidt nuclear cutoff}
+\label{sec:poisson}
+
+Integer powers $T_{j,y}^n$ are CPTP, whereas fractional spectral powers $e^{-t H_{j,y}}$ need not be CPTP. To obtain a genuine continuous-time quantum Markov semigroup, fix $y \in \mathbb{R}\setminus\{0\}$ and define for all $s \ge 0$ the Poissonized semigroup
+\begin{equation}
+\label{eq:poisson_semi}
+P_s := \exp\!\left[\frac{s}{4y^4}(T_{j,y} - I)\right] = e^{-s/(4y^4)} \sum_{n=0}^{\infty} \frac{(s/(4y^4))^n}{n!}\, T_{j,y}^n.
+\end{equation}
+Being a convergent convex mixture of CPTP maps for every $s \ge 0$, $(P_s)_{s \ge 0}$ is a unital, Hilbert--Schmidt self-adjoint CPTP semigroup. Its decay rates are
+\begin{equation}
+\label{eq:rates}
+\Gamma_\ell(y) := \frac{1 - \lambda_\ell(y)}{4y^4}, \qquad 0 \le \ell \le 2j.
+\end{equation}
+Whenever $y \in (0, y_j]$, Eq.~\eqref{eq:mass_order} implies the strict ordering
+\begin{equation}
+\label{eq:rate_order}
+0 = \Gamma_0(y) < \Gamma_1(y) < \Gamma_2(y) < \cdots < \Gamma_{2j}(y),
+\end{equation}
+with $\Gamma_\ell(y) \to \frac{32}{3}\ell(\ell+1)$ as $y \to 0$. (Outside the connected positivity window, $\Gamma_\ell$ need not be strictly increasing in $\ell$.)
+
+For $M \ge 1$ independent sites, define the connected Hilbert--Schmidt nuclear trace
+\begin{equation}
+\label{eq:nuM}
+\nu_M(s) := \Tr_{\HS}\bigl(P_s^{\otimes M}\bigr) - 1 = \left[1 + \sum_{\ell=1}^{2j} (2\ell+1) e^{-s\Gamma_\ell(y)}\right]^M - 1.
+\end{equation}
+
+\begin{theorem}[Exact connected Hilbert--Schmidt nuclear profile]
+\label{thm:cutoff}
+Fix $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$ and $y \in (0, y_j]$. For any $c \in \mathbb{R}$ and $M > e^{-c}$, set $s_M(c) := (\log M + c)/\Gamma_1(y) > 0$. Then
+\begin{equation}
+\label{eq:cutoff_profile}
+\lim_{M \to \infty} \nu_M\bigl(s_M(c)\bigr) = \exp\!\bigl(3e^{-c}\bigr) - 1.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Because $y \in (0, y_j]$, Eq.~\eqref{eq:rate_order} gives $\Gamma_\ell(y)/\Gamma_1(y) > 1$ for every $2 \le \ell \le 2j$. At $s = s_M(c)$, the $\ell=1$ contribution is $3 e^{-\log M - c} = 3e^{-c}/M$, while for every $\ell \ge 2$,
+\[
+M e^{-s_M(c)\Gamma_\ell} = e^{-c\Gamma_\ell/\Gamma_1} M^{1 - \Gamma_\ell/\Gamma_1} \longrightarrow 0 \qquad (M \to \infty).
+\]
+Hence the bracket in~\eqref{eq:nuM} equals $1 + \frac{3e^{-c}}{M} + o(M^{-1})$, whose $M$-th power converges to $\exp(3e^{-c})$.
+\end{proof}
+
+Generic product-channel cutoffs are classical~\cite{Kastoryano2012}; the architecture-specific content is the exact rate tower, leading degeneracy $3$, and closed profile. We emphasize that~\eqref{eq:cutoff_profile} is a connected Hilbert--Schmidt nuclear cutoff, not a trace-distance mixing theorem.
+
+\section{Robustness and implementation margins}
+\label{sec:robustness}
+
+Unlike total variation distance against Haar measure—which equals $1$ for every discrete orientation set—perturbation bounds adapted directly to the exact finite cubatures of Theorem~\ref{thm:finite_frames} control realistic weight, alignment, and pulse-generator errors.
+
+\begin{proposition}[Finite-frame weights, orientations, and Hermitian pulse perturbations]
+\label{prop:robustness}
+Fix $j \in \frac{1}{2}\mathbb{Z}_{\ge 1}$, $y \in \mathbb{R}$, and an order $\sigma \in S_4$. Let $(p_\nu, g_\nu)$ denote either exact finite rule in Theorem~\ref{thm:finite_frames} (for the conditioned rule~\eqref{eq:frame_conditioned}, absorb $k_\sigma(y)^{-1}$ into $g_\nu := h_{ac}^{(\sigma)}$; for the oblivious rule~\eqref{eq:frame_oblivious}, $g_\nu := g_{abc}$), with ideal weights $p_\nu \ge 0$, $\sum_\nu p_\nu = 1$. Let $(\hat{p}_\nu, \hat{g}_\nu)$ be implemented weights ($\hat{p}_\nu \ge 0$, $\sum_\nu \hat{p}_\nu = 1$) and frames $\hat{g}_\nu \in \SU(2)$, and suppose each spin-$j$ kick generator $h_a^{(j)}$ ($a \in \{1,2,3,4\}$) is perturbed to $h_a^{(j)} + E_a$, where $E_a = E_a^* \in \End(V_j)$ are \textbf{Hermitian} perturbation matrices. Define
+\begin{equation}
+\label{eq:eps_fr}
+\eta_\nu := \bigl\|\pi_j(\hat{g}_\nu) - \pi_j(g_\nu)\bigr\|_\infty, \qquad
+\varepsilon_{\mathrm{fr}} := \sum_\nu |\hat{p}_\nu - p_\nu| + 4\sum_\nu \hat{p}_\nu \eta_\nu.
+\end{equation}
+Let $\widehat{W}_{\sigma,j}(y)$ be the eight-pulse unitary generated by $\{h_a^{(j)} + E_a\}$, put $\widehat{V}_\nu := \pi_j(\hat{g}_\nu)\widehat{W}_{\sigma,j}(y)\pi_j(\hat{g}_\nu)^*$, and define the implemented channel and its explicit adjoint-symmetrized (self-adjoint) counterpart
+\begin{equation}
+\label{eq:That_sym}
+\widehat{T}(X) := \sum_\nu \hat{p}_\nu \Ad_{\widehat{V}_\nu}(X), \qquad
+\widehat{T}^{\mathrm{sym}}(X) := \frac{1}{2}\bigl(\widehat{T} + \widehat{T}^*\bigr)(X) = \frac{1}{2}\sum_\nu \hat{p}_\nu \bigl(\Ad_{\widehat{V}_\nu}(X) + \Ad_{\widehat{V}_\nu^*}(X)\bigr).
+\end{equation}
+Then:
+\begin{enumerate}
+  \item If the relative frame rotation $g_\nu^{-1}\hat{g}_\nu$ has physical rotation angle $\theta_\nu \in [0,\pi]$ along its shortest $\SU(2)$ lift $g_\nu^{-1}\hat{g}_\nu = \exp(-i\frac{\theta_\nu}{2}\hat{\mathbf{n}}_\nu\cdot\boldsymbol{\sigma})$, then $\eta_\nu \le j\theta_\nu$.
+  \item Both $\widehat{T}$ and $\widehat{T}^{\mathrm{sym}}$ are unital CPTP channels, $\widehat{T}^{\mathrm{sym}}$ is Hilbert--Schmidt self-adjoint, and in induced Hilbert--Schmidt operator norm $\|\cdot\|_{2\to 2}$,
+  \begin{equation}
+  \label{eq:perturb_bound}
+  \bigl\|\widehat{T}^{\mathrm{sym}} - T_{j,y}\bigr\|_{2\to 2} \le \bigl\|\widehat{T} - T_{j,y}\bigr\|_{2\to 2} \le \varepsilon_{\mathrm{fr}} + 4|y|\sum_{a=1}^{4} \|E_a\|_\infty.
+  \end{equation}
+  In particular, for a uniform generator bound $\|E_a\|_\infty \le \epsilon$, the pulse term is at most $16|y|\epsilon$.
+  \item For $y \in (0, y_j)$ (the strict connected link-positive window), a sufficient condition for $\widehat{T}^{\mathrm{sym}}$ to remain strictly link reflection positive (hence to admit a well-defined logarithmic OS Hamiltonian) is
+  \begin{equation}
+  \label{eq:pos_margin}
+  \varepsilon_{\mathrm{fr}} + 4|y|\sum_{a=1}^{4} \|E_a\|_\infty < \lambda_{2j}(y).
+  \end{equation}
+  More generally, for any $y \in \mathbb{R}$, strict positivity of $\widehat{T}^{\mathrm{sym}}$ holds whenever the left side of~\eqref{eq:pos_margin} is strictly less than $\min_{0 \le \ell \le 2j} \lambda_\ell(y)$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Write $G_\nu := \pi_j(g_\nu)$, $\widehat{G}_\nu := \pi_j(\hat{g}_\nu)$, $W := W_{\sigma,j}(y)$, $\widehat{W} := \widehat{W}_{\sigma,j}(y)$, and $V_\nu := G_\nu W G_\nu^*$.
+
+\emph{Part 1.} Because $\pi_j(g_\nu^{-1}\hat{g}_\nu) = \exp(-i\theta_\nu \hat{\mathbf{n}}_\nu \cdot \mathbf{J})$ and $\|\hat{\mathbf{n}}_\nu\cdot\mathbf{J}\|_\infty = j$, integrating $\frac{d}{dt}e^{-it\theta_\nu \hat{\mathbf{n}}_\nu\cdot\mathbf{J}}$ over $t \in [0,1]$ yields $\eta_\nu = \|\pi_j(g_\nu^{-1}\hat{g}_\nu) - I\|_\infty \le j\theta_\nu$.
+
+\emph{Part 2.} Because each $h_a^{(j)}$ and $E_a$ is Hermitian, both $e^{-it h_a^{(j)}}$ and $e^{-it(h_a^{(j)} + E_a)}$ are unitary for all $t \in \mathbb{R}$. By Duhamel's identity,
+\[
+e^{-iy(h_a^{(j)} + E_a)} - e^{-iy h_a^{(j)}} = -i \int_0^y e^{-i(y-t)(h_a^{(j)} + E_a)} E_a e^{-it h_a^{(j)}}\, dt,
+\]
+and unitarity of the two factors inside the integral gives $\|e^{-iy(h_a^{(j)} + E_a)} - e^{-iy h_a^{(j)}}\|_\infty \le |y|\|E_a\|_\infty$ (and identically for the adjoint pulse $e^{+iy(h_a^{(j)} + E_a)}$). Each kick label $a \in \{1,2,3,4\}$ occurs twice in the eight-pulse echo~\eqref{eq:Wecho}, so telescoping over the eight unitary factors yields $\|\widehat{W} - W\|_\infty \le 2|y|\sum_{a=1}^4 \|E_a\|_\infty$. (Without Hermiticity of $E_a$, $e^{-it(h_a^{(j)}+E_a)}$ need not be unitary and its norm can grow exponentially.)
+
+Next, telescoping $\widehat{V}_\nu - V_\nu = (\widehat{G}_\nu - G_\nu)\widehat{W}\widehat{G}_\nu^* + G_\nu(\widehat{W} - W)\widehat{G}_\nu^* + G_\nu W (\widehat{G}_\nu - G_\nu)^*$ yields
+\[
+\|\widehat{V}_\nu - V_\nu\|_\infty \le 2\eta_\nu + 2|y|\sum_{a=1}^4 \|E_a\|_\infty.
+\]
+For any unitaries $U, V$ and any $X \in \End(V_j)$, $\|UXU^* - VXV^*\|_{\HS} = \|(U-V)XU^* + VX(U-V)^*\|_{\HS} \le 2\|U-V\|_\infty \|X\|_{\HS}$, so $\|\Ad_U - \Ad_V\|_{2\to 2} \le 2\|U-V\|_\infty$. Separating weight and unitary perturbations via $\widehat{T} - T_{j,y} = \sum_\nu (\hat{p}_\nu - p_\nu)\Ad_{V_\nu} + \sum_\nu \hat{p}_\nu(\Ad_{\widehat{V}_\nu} - \Ad_{V_\nu})$ and using $\|\Ad_{V_\nu}\|_{2\to 2} = 1$ gives
+\[
+\|\widehat{T} - T_{j,y}\|_{2\to 2} \le \sum_\nu |\hat{p}_\nu - p_\nu| + 4\sum_\nu \hat{p}_\nu \eta_\nu + 4|y|\sum_{a=1}^4 \|E_a\|_\infty = \varepsilon_{\mathrm{fr}} + 4|y|\sum_{a=1}^4 \|E_a\|_\infty.
+\]
+Finally, since $T_{j,y} = T_{j,y}^*$ and $\|A^*\|_{2\to 2} = \|A\|_{2\to 2}$, the triangle inequality gives $\|\widehat{T}^{\mathrm{sym}} - T_{j,y}\|_{2\to 2} = \|\frac{1}{2}(\widehat{T} - T_{j,y}) + \frac{1}{2}(\widehat{T} - T_{j,y})^*\|_{2\to 2} \le \|\widehat{T} - T_{j,y}\|_{2\to 2}$, proving~\eqref{eq:perturb_bound}.
+
+\emph{Part 3.} For $y \in (0, y_j)$, Eq.~\eqref{eq:mass_order} ensures $\min_{0 \le \ell \le 2j} \lambda_\ell(y) = \lambda_{2j}(y) > 0$. Because both $\widehat{T}^{\mathrm{sym}}$ and $T_{j,y}$ are Hilbert--Schmidt self-adjoint, Weyl's eigenvalue inequality gives $\lambda_{\min}(\widehat{T}^{\mathrm{sym}}) \ge \lambda_{2j}(y) - \|\widehat{T}^{\mathrm{sym}} - T_{j,y}\|_{2\to 2} > 0$ under~\eqref{eq:pos_margin}.
+\end{proof}
+
+\begin{remark}[Why the domain restriction $y \in (0, y_j)$ is essential in~\eqref{eq:pos_margin}]
+Outside $(0, y_j)$, positivity of $\lambda_{2j}(y)$ does not guarantee positivity of lower ranks. For example, at $j=1$ and $z(y) = 1/4$ ($A(y) = 2$, $q(y) = 0$, $\alpha(y) = \pi/2$), we have $\lambda_2 = U_4(0)/5 = +1/5 > 0$ while $\lambda_1 = U_2(0)/3 = -1/3 < 0$, so $T_{1,y}$ is not link reflection positive even at zero perturbation.
+\end{remark}
+
+\section{Formalization, reproducibility, and scope boundaries}
+\label{sec:reproducibility}
+
+All code, Lean~4 proofs, tests, numerical data, and vector figure scripts are archived publicly under the MIT license at:
+\begin{center}
+\url{https://github.com/lluiseriksson/tetrahedral-echoes-fuzzy-sphere-v2} \quad (release tag \texttt{v1.0.0}).
+\end{center}
+The verification pipeline separates three independent layers:
+\begin{enumerate}
+  \item \textbf{Standalone zero-Mathlib Lean~4.36.0 formalization:} \path{lean/TetrahedralEchoes.lean}, audited via \path{lean/AuditAxioms.lean} under \texttt{-DwarningAsError=true}, machine-checks $36$ declarations with $0$~\texttt{sorry}, $0$~warnings, $0$~\texttt{native\_decide}, and $0$~custom axioms (depending only on Lean's standard core axioms \texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}, or no axioms at all). It proves: a sound bivariate integer polynomial evaluator; Lemma~\ref{lem:common_class} across all $24$ permutations in $S_4$ (\texttt{lemma\_2\_1\_all24}); the identity $q = 1 - A(z)/2$; the sum-of-squares positivity and strict monotonicity of $A(z)$ and its exact range ceiling $A(z) \le 320/81$ on $[0,1/3]$ (\texttt{A\_strict\_mono}, \texttt{A\_range\_bound}); Chebyshev parity $U_{2\ell}(-q) = U_{2\ell}(q)$ and normalization $U_{2\ell}(\pm 1) = 2\ell+1$; the exact bandlimit inequality $2r-1 > L = 4j$; the exact $3\times 3$ matrix algebra for the $j=1/2$ non-$z$-torus counterexample; the rational Taylor bounds proving the spin-$3$ vs.\ spin-$7/2$ mirror-island cutoff; and the $j=1$ outside-window counterexample.
+  \item \textbf{AST-audited zero-float exact SymPy verification} (\texttt{src/verify\_zero\_float.py}, run via \texttt{pytest -v -W error tests/test\_zero\_float.py}, $6/6$ passing): an automated AST gate verifies zero floating-point literals, zero \texttt{float}/\texttt{.evalf}/\texttt{N} calls, and zero imports of \texttt{math}/\texttt{numpy}/\texttt{scipy}. In pure rational/algebraic arithmetic it certifies all $24$ echoes, $A(z)$ monotonicity and mirror-island threshold $1/9$, exact azimuthal and Gauss--Legendre quadrature moments through $j=2$, exact spin-$1/2$ matrices for both~\eqref{eq:frame_conditioned} and~\eqref{eq:frame_oblivious} plus both counterexamples in Remark~\ref{rem:ztorus_necessity}, exact series~\eqref{eq:lam_exp}--\eqref{eq:mass_exp} for six ranks, series reversion~\eqref{eq:series_rev}, and Proposition~\ref{prop:boundary_layer}.
+  \item \textbf{Separated deterministic numerical verification} (\texttt{src/verify\_numerical.py}, output in \texttt{data/numerical\_verification.json}, and \texttt{src/generate\_figures.py}): builds the full spin-$j$ Liouville superoperators $\sum \omega \pi_j(U) \otimes \overline{\pi_j(U)}$ on $\End(V_j)$ and verifies operator-norm agreement with~\eqref{eq:eigenvalues} for \emph{both} the order-conditioned frame~\eqref{eq:frame_conditioned} through $j=3$ ($91$ frames, max error $1.72 \times 10^{-15}$) and the order-oblivious frame~\eqref{eq:frame_oblivious} through $j=2$ ($405$ frames, max error $1.89 \times 10^{-15}$), together with Table~\ref{tab:endpoints}, Proposition~\ref{prop:boundary_layer}, and Theorem~\ref{thm:cutoff}.
+\end{enumerate}
+
+\paragraph{Explicit scope boundaries.}
+\begin{itemize}
+  \item Link reflection positivity here is finite-dimensional transfer operator positivity on $\End(V_j)$, not an infinite-volume Euclidean quantum field theory or Yang--Mills mass gap.
+  \item The endpoint $y_j$ is positive semidefinite ($\lambda_{2j}(y_j) = 0$); the logarithmic OS Hamiltonian $H_{j,y}$ requires strict positivity ($y \in (0, y_j)$).
+  \item Higher-spin scalarity requires global $\SU(2)$ framing (finite exact framing is supplied by Theorem~\ref{thm:finite_frames}); tetrahedral symmetry alone does not suffice.
+  \item The fixed-rank limit ($y \to 0$, $j$ fixed) and double-scaling limit ($N = 4j+1 \to \infty$, $y = \xi/\sqrt{N}$) do not commute.
+  \item Above $\xi_c = \sqrt{\pi/8}$, some rank sector is negative; the top sector itself alternates sign in successive $\sinc$ bands.
+  \item The Poissonized semigroup $P_s$ ($s \ge 0$) is CPTP; fractional OS powers $e^{-t H_{j,y}}$ are not claimed CPTP.
+  \item Theorem~\ref{thm:cutoff} concerns the connected Hilbert--Schmidt nuclear trace $\nu_M(s)$, not trace-distance mixing.
+\end{itemize}
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+All $24$ complete eight-pulse tetrahedral spin echoes share one exact $\SU(2)$ conjugacy class with quartic invariant $A(z) = 512z^4 - 256z^3 + 64z^2 \in [0, 320/81]$. Global $\SU(2)$ framing therefore erases any ordering law on $S_4$ and solves the channel exactly on every fuzzy sphere $\End(V_j)$ via normalized characters $U_{2\ell}(q)/(2\ell+1)$. Exact positive-weight finite realizations exist at bandlimit $4j$ with $(4j+1)(2j+1)$ frames (requiring $z$-torus alignment) or $(4j+1)^2(2j+1)$ order-oblivious frames.
+
+Beyond fixing the sharp connected link-positive endpoint $\alpha(y_j) = \pi/(4j+1)$, even parity of $U_{2\ell}$ and the tetrahedral reach ceiling $\alpha_{\max} = \arccos(-79/81)$ completely classify global positivity: a single disconnected mirror island exists if and only if $j \le 3$, whereas for all $j \ge 7/2$ the connected interval $[0,y_j]$ is globally exhaustive. At fixed rank the transfer recovers the fuzzy-sphere Laplacian; under $y_N = \xi/\sqrt{4j+1}$ the full tower converges uniformly to $\sinc(8\xi^2 u)$ with sharp positivity boundary $\xi_c = \sqrt{\pi/8}$, an explicit ultraviolet heat trace, and critical boundary-layer slope $3\pi/8 - 2s$. Poissonization adds a CPTP quantum Markov semigroup with exact connected Hilbert--Schmidt nuclear profile $\exp(3e^{-c}) - 1$, and Proposition~\ref{prop:robustness} supplies explicit finite-frame and Hermitian-generator stability margins. Open directions include minimizing exact finite-frame cardinality via spherical $t$-designs and identifying other balanced polyhedral pulse architectures with low-degree conjugacy invariants.
+
+\paragraph{AI-assistance disclosure.}
+This manuscript was authored by Lluis Eriksson with AI-assisted mathematical verification, standalone Lean~4.36.0 formalization, zero-float SymPy scripting, plotting, and manuscript editing. Every theorem, proof, counterexample, and computational certificate was checked against deterministic machine outputs; the author retains full responsibility for all claims and citations.
+
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}
